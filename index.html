@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cambos - Controle de Estoque</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="login-screen active" id="loginScreen">
+    <div class="login-box">
+      <div class="login-head">
+        <span class="logo-chip"><img src="assets/logo-cambos.png" alt="Cambos"></span>
+        <div>
+          <strong>CAMBOS</strong>
+          <span>Controle de Estoque</span>
+        </div>
+      </div>
+      <div class="login-body">
+        <div class="login-options">
+          <button class="login-option active" data-login-role="mecanico" type="button">
+            <strong>Mecânico</strong>
+            <span>Dashboard, estoque e retirada</span>
+          </button>
+          <button class="login-option" data-login-role="admin" type="button">
+            <strong>Administrador</strong>
+            <span>Controle completo do sistema</span>
+          </button>
+        </div>
+        <label id="adminPasswordLabel">Senha do Administrador
+          <input id="adminPassword" type="password" placeholder="Digite a senha">
+        </label>
+        <div class="login-error" id="loginError">Senha do Administrador incorreta.</div>
+        <button class="primary" id="loginBtn" type="button">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo-chip"><img src="assets/logo-cambos.png" alt="Cambos"></span>
+        <span>CAMBOS <small>Controle de Estoque</small></span>
+      </div>
+      <div class="user"><span class="avatar" id="roleAvatar">M</span><span id="roleName">Mecânico</span></div>
+    </header>
+
+    <aside>
+      <div class="nav-group">
+        <div class="nav-title">Navegação</div>
+        <nav class="nav" aria-label="Menu principal">
+          <button class="active" data-page="dashboard" type="button"><span class="nav-icon" data-icon="home"></span>Dashboard</button>
+          <button data-page="retirada" type="button"><span class="nav-icon" data-icon="out"></span>Retirada de Peças</button>
+          <button data-page="cadastro" data-admin-only type="button"><span class="nav-icon" data-icon="plus"></span>Cadastrar Itens</button>
+          <button data-page="estoque" type="button"><span class="nav-icon" data-icon="list"></span>Estoque</button>
+          <button data-page="historico" data-admin-only type="button"><span class="nav-icon" data-icon="clock"></span>Histórico</button>
+        </nav>
+      </div>
+
+      <div class="nav-group" data-admin-only>
+        <div class="nav-title">Configurações</div>
+        <nav class="nav" aria-label="Menu secundário">
+          <button data-page="categorias" type="button"><span class="nav-icon" data-icon="tag"></span>Categorias</button>
+          <button data-page="mecanicos" type="button"><span class="nav-icon" data-icon="user"></span>Mecânicos</button>
+          <button data-page="config" type="button"><span class="nav-icon" data-icon="gear"></span>Configurações</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-user">
+        <strong id="sidebarRoleName">Mecânico</strong>
+        <span id="sidebarRoleInfo">acesso comum</span>
+        <button class="light" id="logoutBtn" type="button">Trocar usuário</button>
+      </div>
+    </aside>
+
+    <main>
+      <section class="page active" id="dashboard">
+        <h1>Dashboard</h1>
+        <div class="metrics">
+          <div class="metric"><div class="metric-icon">□</div><div><span>Total de Itens</span><strong id="totalItems">0</strong><small>Itens cadastrados</small></div></div>
+          <div class="metric"><div class="metric-icon">→</div><div><span>Total de Retiradas</span><strong id="totalWithdrawals">0</strong><small>Este mês</small></div></div>
+          <div class="metric"><div class="metric-icon">!</div><div><span>Estoque Baixo</span><strong id="lowItems">0</strong><small>Requer atenção</small></div></div>
+          <div class="metric"><div class="metric-icon">0</div><div><span>Itens Zerados</span><strong id="outItems">0</strong><small>Sem estoque</small></div></div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="stack">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Estoque - Visão Geral</h2>
+                <button class="primary" data-goto="estoque" type="button">Ver estoque completo</button>
+              </div>
+              <div class="panel-body table-wrap">
+                <table>
+                  <thead><tr><th>Item</th><th>Código</th><th>Categoria</th><th>Quantidade</th><th>Status</th></tr></thead>
+                  <tbody id="dashboardStock"></tbody>
+                </table>
+                <div class="empty" id="dashboardEmpty">Nenhum item cadastrado.</div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><h2>Ações Rápidas</h2></div>
+              <div class="panel-body quick">
+                <div class="quick-card" data-goto="retirada"><div class="metric-icon">→</div><div><strong>Retirar Peça</strong><span>Registrar retirada do estoque</span></div></div>
+                <div class="quick-card" data-goto="cadastro" data-admin-only><div class="metric-icon">+</div><div><strong>Cadastrar Item</strong><span>Adicionar novo item</span></div></div>
+                <div class="quick-card" data-goto="estoque"><div class="metric-icon">≡</div><div><strong>Ver Estoque</strong><span>Visualizar quantidades</span></div></div>
+              </div>
+            </section>
+          </div>
+
+          <div class="stack">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Últimas Retiradas</h2>
+                <button class="primary" data-goto="historico" data-admin-only type="button">Ver histórico</button>
+              </div>
+              <div class="panel-body">
+                <div class="recent-list" id="recentList"></div>
+                <div class="empty" id="recentEmpty">Nenhuma retirada registrada.</div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Estoque Baixo</h2>
+                <button class="primary" data-goto="estoque-low" type="button">Ver todos</button>
+              </div>
+              <div class="panel-body">
+                <div class="low-list" id="lowList"></div>
+                <div class="empty" id="lowEmpty">Nenhum item abaixo do mínimo.</div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="retirada">
+        <h1>Retirada de Peças</h1>
+        <section class="panel">
+          <div class="panel-head"><h2>Registrar retirada</h2></div>
+          <div class="panel-body">
+            <form id="withdrawForm">
+              <div class="form-grid">
+                <label>Item
+                  <select id="withdrawItem" required></select>
+                </label>
+                <label>Quantidade
+                  <input id="withdrawQty" required min="1" type="number" step="1" value="1">
+                </label>
+                <div class="withdraw-preview full" id="withdrawPreview"></div>
+                <label>Ordem de serviço
+                  <input id="workOrder" required placeholder="Ex.: OS-1580">
+                </label>
+                <label>Mecânico
+                  <select id="responsible" required></select>
+                </label>
+                <label class="full">Motivo
+                  <textarea id="reason" placeholder="Ex.: troca preventiva no compressor"></textarea>
+                </label>
+              </div>
+              <div class="form-actions">
+                <button class="primary" type="submit">Registrar retirada</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </section>
+
+      <section class="page" id="cadastro">
+        <h1>Cadastrar Itens</h1>
+        <section class="panel">
+          <div class="panel-head"><h2 id="formTitle">Novo item</h2></div>
+          <div class="panel-body">
+            <form id="itemForm">
+              <input id="editingId" type="hidden">
+              <div class="form-grid">
+                <label>Nome do item
+                  <input id="name" required placeholder="Ex.: Rolamento 6203">
+                </label>
+                <label>Código
+                  <input id="code" placeholder="Ex.: ROL6203">
+                </label>
+                <label>Categoria
+                  <select id="category"></select>
+                </label>
+                <label>Quantidade
+                  <input id="quantity" required min="0" type="number" step="1" value="0">
+                </label>
+                <label>Estoque mínimo
+                  <input id="minimum" required min="0" type="number" step="1" value="1">
+                </label>
+                <label>Unidade
+                  <select id="unit"><option>un</option><option>pc</option><option>m</option><option>kg</option><option>L</option><option>cx</option></select>
+                </label>
+                <label class="full">Fotos do item
+                  <input id="photos" type="file" accept="image/*" multiple>
+                </label>
+                <div class="photo-strip full" id="editPhotoStrip"></div>
+                <label class="full">Localização
+                  <input id="location" placeholder="Ex.: Almoxarifado A / Prateleira 3">
+                </label>
+              </div>
+              <div class="form-actions">
+                <button class="light" id="cancelEditBtn" type="button">Cancelar</button>
+                <button class="primary" type="submit">Salvar item</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </section>
+
+      <section class="page" id="estoque">
+        <h1>Estoque</h1>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Itens cadastrados</h2>
+            <button class="primary" data-goto="cadastro" data-admin-only type="button">Novo item</button>
+          </div>
+          <div class="panel-body">
+            <div class="filters">
+              <input id="search" placeholder="Buscar por nome, código ou local">
+              <select id="statusFilter"><option value="all">Todos os status</option><option value="low">Baixo</option><option value="out">Zerado</option><option value="ok">Normal</option></select>
+              <select id="categoryFilter"><option value="all">Todas as categorias</option></select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Item</th><th>Código</th><th>Categoria</th><th>Quantidade</th><th>Mínimo</th><th>Local</th><th>Status</th><th></th></tr></thead>
+                <tbody id="stockTable"></tbody>
+              </table>
+            </div>
+            <div class="empty" id="stockEmpty">Nenhum item encontrado.</div>
+          </div>
+        </section>
+      </section>
+
+      <section class="page" id="historico">
+        <h1>Histórico de Retiradas</h1>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Movimentações</h2>
+            <div class="row-actions">
+              <button class="light" id="printWithdrawalsBtn" type="button">Imprimir retiradas</button>
+              <button class="light" id="printMechanicsBtn" type="button">Imprimir por mecânico</button>
+              <button class="primary" id="pdfWithdrawalsBtn" type="button">Baixar PDF</button>
+              <button class="danger" id="clearHistoryBtn" type="button">Excluir histórico</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="filters">
+              <input id="historySearch" placeholder="Pesquisar por peça, mecânico ou OS">
+              <input id="historyDate" type="date">
+              <button class="light" id="clearHistorySearchBtn" type="button">Limpar pesquisa</button>
+            </div>
+            <div class="recent-list" id="historyList"></div>
+            <div class="empty" id="historyEmpty">Nenhuma retirada registrada.</div>
+          </div>
+        </section>
+      </section>
+
+      <section class="page" id="categorias">
+        <h1>Categorias</h1>
+        <section class="panel">
+          <div class="panel-head"><h2>Categorias do estoque</h2></div>
+          <div class="panel-body">
+            <form id="categoryForm">
+              <div class="filters">
+                <input id="newCategory" required placeholder="Nova categoria">
+                <input id="newCategoryPhoto" type="file" accept="image/*" title="Foto da categoria">
+                <button class="primary" type="submit">Adicionar categoria</button>
+              </div>
+            </form>
+            <div id="categoryCards" class="quick"></div>
+          </div>
+        </section>
+      </section>
+
+      <section class="page" id="mecanicos">
+        <h1>Mecânicos</h1>
+        <section class="panel">
+          <div class="panel-head"><h2>Cadastro de mecânicos</h2></div>
+          <div class="panel-body">
+            <form id="mechanicForm">
+              <div class="filters">
+                <input id="newMechanic" required placeholder="Nome do mecânico">
+                <button class="primary" type="submit">Adicionar mecânico</button>
+              </div>
+            </form>
+            <div id="mechanicList" class="quick"></div>
+          </div>
+        </section>
+      </section>
+
+      <section class="page" id="config">
+        <h1>Configurações</h1>
+        <section class="panel">
+          <div class="panel-head"><h2>Backup</h2></div>
+          <div class="panel-body">
+            <p>Os dados ficam salvos neste navegador. Use exportar para guardar uma cópia.</p>
+            <div class="form-actions">
+              <button class="light" id="importBtn" type="button">Importar backup</button>
+              <button class="primary" id="exportBtn" type="button">Exportar backup</button>
+              <input id="importFile" type="file" accept="application/json" hidden>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <div class="footer">
+        <strong>CAMBOS - Controle de Estoque</strong>
+        <span>Todos os direitos reservados.</span>
+      </div>
+    </main>
+  </div>
+
+  <div class="image-modal" id="imageModal">
+    <button class="primary" id="closeImageModal" type="button">Fechar</button>
+    <img id="imageModalPhoto" src="" alt="Foto do item">
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
